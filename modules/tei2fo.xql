@@ -251,20 +251,29 @@ declare function fo:Zotero($ZoteroUniqueBMtag as xs:string) {
   return $datawithlink
 };
 
-declare function fo:zoteroCit($ZoteroUniqueBMtag as xs:string) {
-  let $xml-url := concat(
-    "https://api.zotero.org/groups/358366/items?&amp;tag=",
-    $ZoteroUniqueBMtag,
+declare function fo:zoteroCit($ZoteroUniqueBMtag as xs:string) as item()* {
+  let $url := concat(
+    "https://api.zotero.org/groups/358366/items?tag=",
+    encode-for-uri($ZoteroUniqueBMtag),
     "&amp;include=citation&amp;locale=en-GB&amp;style=hiob-ludolf-centre-for-ethiopian-studies"
   )
-
-  let $req := <http:request href="{ xs:anyURI($xml-url) }" http-version="1.1" method="GET" />
-
-  let $zoteroApiResponse := http:send-request($req)[2]
-  let $decodedzoteroApiResponse := util:base64-decode($zoteroApiResponse)
-  let $parseedZoteroApiResponse := parse-json($decodedzoteroApiResponse)
-
-  return replace($parseedZoteroApiResponse?1?citation, "&lt;span&gt;", "") => replace("&lt;/span&gt;", "")
+  let $req := <http:request href="{ xs:anyURI($url) }" http-version="1.1" method="GET">
+    <http:header name="Accept" value="application/json" />
+  </http:request>
+  let $resp := http:send-request($req)
+  let $status := xs:integer($resp[1]/@status)
+  let $body := $resp[2]
+  let $json-text := if ($body instance of xs:base64Binary) then
+    util:base64-decode($body)
+  else
+    string($body)
+  return if ($status = 200 and starts-with(normalize-space($json-text), "[")) then
+    let $parsed := parse-json($json-text)
+    return if (empty($parsed)) then (
+    ) else
+      replace(string($parsed?1?citation), "<span>", "") => replace("</span>", "")
+  else (
+  )
 };
 
 declare function fo:footer($form as element(tei:form)) {
