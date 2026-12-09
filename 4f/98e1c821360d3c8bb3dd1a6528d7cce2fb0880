@@ -1,0 +1,30 @@
+modules/app.xql
+  s_9def111055183c::t_fbc16e6cc1e9d6 530
+  s_9def111055183c::t_78b8774ed19188 34,39-43
+  s_910351f9347ce6::t_65e558e7c9411d 35-38
+  s_9def111055183c::t_828b4dd53d16c7 3120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4f98e1c821360d3c8bb3dd1a6528d7cce2fb0880",
+  "prompts": {},
+  "sessions": {
+    "s_910351f9347ce6": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "be07c638-4ed2-4b82-92c3-49e0fc8c6467",
+        "model": "grok-4.7"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    },
+    "s_9def111055183c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cca38ece-a060-4597-8ebd-6f45324f4542",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "duncdrum <d.paterson@me.com>"
+    }
+  }
+}
