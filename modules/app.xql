@@ -31,6 +31,16 @@ declare function app:number-of-matches($arg as xs:string?, $pattern as xs:string
   count(tokenize(functx:escape-for-regex(functx:escape-for-regex($arg)), functx:escape-for-regex($pattern))) - 1
 };
 
+(:~
+ : Doubles double quotes so $value can sit inside a double-quoted string literal.
+ :
+ : @param $value text placed between double quotes
+ : @return $value with each " replaced by ""
+ :)
+declare %private function app:escape-double-quoted($value as xs:string?) as xs:string {
+  replace($value, '"', '""')
+};
+
 declare function app:personslist($node as element(), $model as map(*)) {
   if (contains(sm:get-user-groups(sm:id()//sm:real/sm:username/string()), "lexicon")) then (
     let $BMpersons := collection("/db/apps/BetMasData/persons/")//tei:person[tei:persName[@xml:lang = "gez"][not(
@@ -517,7 +527,7 @@ declare %templates:wrap %templates:default("lang", "la") %templates:default("mod
   (: if a parameter letter is given, then construct xpath to select only the elements whose content starts with that letter.
 The letters are available as buttons on the side bar and when clicked will reload the page with that parameter. :)
   let $starts-with := if ($letter) then (
-    '[starts-with(.,"' || $letter || '")]'
+    '[starts-with(.,"' || app:escape-double-quoted($letter) || '")]'
   ) else (
   )
   let $data-collection := "/db/apps/DillmannData"
@@ -3107,7 +3117,7 @@ function app:lista(
   (: if a parameter letter is given, then construct xpath to select only the elements whose content starts with that letter.
 The letters are available as buttons on the side bar and when clicked will reload the page with that parameter. :)
   let $starts-with := if ($firstletter) then (
-    '[starts-with(.,"' || $firstletter || '")]'
+    '[starts-with(.,"' || app:escape-double-quoted($firstletter) || '")]'
   ) else (
   )
   let $data-collection := "/db/apps/DillmannData"
